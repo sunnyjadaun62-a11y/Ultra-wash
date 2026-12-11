@@ -72,7 +72,7 @@ export function createProductLabelTexture(product: Product): THREE.CanvasTexture
   ctx.stroke();
 
   // Brand Wordmark: ULTRA WASH+
-  ctx.font = '800 94px "Poppins", Arial, sans-serif';
+  ctx.font = '800 94px "Instrument Sans", Arial, sans-serif';
   ctx.textAlign = "center";
   ctx.fillStyle = "#06152D";
   ctx.fillText("ULTRA", 368, 445);
@@ -83,7 +83,7 @@ export function createProductLabelTexture(product: Product): THREE.CanvasTexture
   ctx.fillStyle = "#06152D";
   roundRect(ctx, 130, 472, 764, 54, 27);
   ctx.fill();
-  ctx.font = '600 25px "Poppins", Arial, sans-serif';
+  ctx.font = '600 25px "Instrument Sans", Arial, sans-serif';
   ctx.fillStyle = "#FFFFFF";
   ctx.fillText("POWERFUL CLEANING. HEALTHIER LIVING.", 512, 507);
 
@@ -92,7 +92,7 @@ export function createProductLabelTexture(product: Product): THREE.CanvasTexture
   roundRect(ctx, 110, 560, 804, 135, 32);
   ctx.fill();
 
-  ctx.font = '700 62px "Poppins", Arial, sans-serif';
+  ctx.font = '700 62px "Anton", "Instrument Sans", Arial, sans-serif';
   ctx.fillStyle = "#FFFFFF";
   ctx.fillText(product.name.toUpperCase(), 512, 648);
 
@@ -100,17 +100,17 @@ export function createProductLabelTexture(product: Product): THREE.CanvasTexture
   ctx.fillStyle = "#06152D";
   roundRect(ctx, 220, 730, 584, 72, 36);
   ctx.fill();
-  ctx.font = '600 30px "Poppins", Arial, sans-serif';
+  ctx.font = '600 30px "Instrument Sans", Arial, sans-serif';
   ctx.fillStyle = "#FFFFFF";
   ctx.fillText("TRUSTED QUALITY • DIRECT FACTORY", 512, 777);
 
   // Bottom Manufacturer Footer
   ctx.fillStyle = "#0D2B6B";
   ctx.fillRect(0, 855, 1024, 169);
-  ctx.font = '600 28px "Poppins", Arial, sans-serif';
+  ctx.font = '600 28px "Instrument Sans", Arial, sans-serif';
   ctx.fillStyle = "#FFFFFF";
   ctx.fillText("POWER OF CLEANNESS • TRUST OF QUALITY", 512, 915);
-  ctx.font = '500 24px "Poppins", Arial, sans-serif';
+  ctx.font = '500 24px "Instrument Sans", Arial, sans-serif';
   ctx.fillStyle = "#BBF7D0";
   ctx.fillText("PRODUCT MANUFACTURER • GHAZIABAD (U.P.)", 512, 962);
 
@@ -126,37 +126,46 @@ export function buildProceduralBottle(product: Product): THREE.Group {
 
   const shellMat = new THREE.MeshPhysicalMaterial({
     color: new THREE.Color(product.shellColor),
-    roughness: product.opaque ? 0.22 : 0.12,
-    metalness: 0.04,
+    roughness: product.opaque ? 0.14 : 0.05,
+    metalness: product.opaque ? 0.14 : 0.02,
     clearcoat: 1.0,
-    clearcoatRoughness: 0.08,
-    transmission: product.opaque ? 0.0 : 0.72,
-    ior: 1.48,
-    thickness: 0.45,
+    clearcoatRoughness: 0.04,
+    reflectivity: 1.0,
+    envMapIntensity: 1.9,
+    transmission: product.opaque ? 0.0 : 0.84,
+    ior: 1.5,
+    thickness: 0.65,
+    attenuationColor: new THREE.Color(product.liquidColor),
+    attenuationDistance: 1.6,
     transparent: !product.opaque,
-    opacity: product.opaque ? 1.0 : 0.88,
+    opacity: product.opaque ? 1.0 : 0.94,
   });
 
   const liquidMat = new THREE.MeshPhysicalMaterial({
     color: new THREE.Color(product.liquidColor),
-    roughness: 0.1,
-    metalness: 0.02,
-    clearcoat: 0.9,
+    roughness: 0.05,
+    metalness: 0.04,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.04,
+    envMapIntensity: 1.6,
     emissive: new THREE.Color(product.liquidColor),
-    emissiveIntensity: 0.18,
+    emissiveIntensity: 0.32,
   });
 
   const capMat = new THREE.MeshPhysicalMaterial({
     color: new THREE.Color(product.capColor),
-    roughness: 0.28,
-    metalness: 0.08,
-    clearcoat: 0.85,
+    roughness: 0.16,
+    metalness: 0.14,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.05,
+    envMapIntensity: 1.7,
   });
 
   const chromeMat = new THREE.MeshStandardMaterial({
-    color: 0xf1f5f9,
-    roughness: 0.18,
-    metalness: 0.85,
+    color: 0xf8fafc,
+    roughness: 0.1,
+    metalness: 0.94,
+    envMapIntensity: 2.2,
   });
 
   function makeLathe(
@@ -192,8 +201,11 @@ export function buildProceduralBottle(product: Product): THREE.Group {
     );
     const labelMat = new THREE.MeshPhysicalMaterial({
       map: tex,
-      roughness: 0.25,
-      clearcoat: 0.6,
+      roughness: 0.14,
+      metalness: 0.06,
+      clearcoat: 0.95,
+      clearcoatRoughness: 0.06,
+      envMapIntensity: 1.4,
       side: THREE.FrontSide,
     });
     const labelMesh = new THREE.Mesh(labelGeo, labelMat);
@@ -572,6 +584,30 @@ export function buildProceduralBottle(product: Product): THREE.Group {
       addCurvedLabel(0.91, 0.91, 1.75, -0.55, Math.PI * 0.88);
       break;
     }
+  }
+
+  // Glossy surface condensation droplets (Fizzora-style crisp specular beads)
+  const beadGeo = new THREE.SphereGeometry(0.032, 12, 12);
+  const beadMat = new THREE.MeshPhysicalMaterial({
+    color: 0xffffff,
+    roughness: 0.02,
+    metalness: 0.0,
+    transmission: 0.94,
+    ior: 1.33,
+    clearcoat: 1.0,
+    envMapIntensity: 2.2,
+  });
+
+  for (let i = 0; i < 24; i++) {
+    const theta = ((i * 137.5) % 360) * (Math.PI / 180);
+    const y = -1.65 + ((i * 0.13) % 2.45);
+    const r = 0.89;
+    const bead = new THREE.Mesh(beadGeo, beadMat);
+    const s = 0.65 + ((i * 7) % 10) * 0.08;
+    bead.scale.set(s, s * 1.15, s * 0.65);
+    bead.position.set(Math.sin(theta) * r, y, Math.cos(theta) * r);
+    bead.lookAt(Math.sin(theta) * (r + 1), y, Math.cos(theta) * (r + 1));
+    group.add(bead);
   }
 
   return group;

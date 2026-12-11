@@ -2,12 +2,13 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { PRODUCTS } from "@/data/products";
-import { BlendyHeroSlider } from "@/components/BlendyHeroSlider";
-import { ProductStudioSection } from "@/components/ProductStudioSection";
-import { ProvenResultsSection } from "@/components/ProvenResultsSection";
-import { ManufacturingTrustSection } from "@/components/ManufacturingTrustSection";
-import { BulkOrderSection } from "@/components/BulkOrderSection";
-import { Footer } from "@/components/Footer";
+import { Fizzora3DStage } from "@/components/Fizzora3DStage";
+import { FizzoraHeader } from "@/components/FizzoraHeader";
+import { FizzoraHero } from "@/components/FizzoraHero";
+import { FizzoraStory } from "@/components/FizzoraStory";
+import { FizzoraProducts } from "@/components/FizzoraProducts";
+import { FizzoraResults } from "@/components/FizzoraResults";
+import { FizzoraFinale } from "@/components/FizzoraFinale";
 import { Toast } from "@/components/Toast";
 
 export function UltrawashApp() {
@@ -46,44 +47,50 @@ export function UltrawashApp() {
     );
   }, []);
 
-  const handleQuickAddQuote = useCallback(
+  const handleAddToCart = useCallback(
     (index: number) => {
       handleUpdateQty(index, 1);
       const product = PRODUCTS[index];
       if (product) {
-        showToast(`Added +1 ${product.name} to Bulk Quote!`);
+        showToast(`Added +1 ${product.name} to Cart`);
       }
     },
     [handleUpdateQty, showToast]
   );
 
+  const handleAddCombo = useCallback(() => {
+    setQuoteQuantities((prev) => prev.map((qty) => qty + 1));
+    showToast("Added 8-Product Home Combo (+8 units) to Cart");
+  }, [showToast]);
+
   const handleResetQuotes = useCallback(() => {
     setQuoteQuantities(new Array(PRODUCTS.length).fill(0));
-    showToast("Cleared all selected quantities.");
+    showToast("Cleared cart items.");
   }, [showToast]);
+
+  const cartCount = quoteQuantities.reduce((sum, q) => sum + q, 0);
 
   return (
     <>
-      <BlendyHeroSlider
-        activeIndex={activeProductIndex}
-        onChangeIndex={handleSelectProduct}
-      />
+      <Fizzora3DStage activeProductIndex={activeProductIndex} />
+      <FizzoraHeader cartCount={cartCount} />
 
-      <main className="bg-[#06152D] overflow-x-hidden">
-        <ProductStudioSection
+      <main className="content-stage">
+        <FizzoraHero activeProductIndex={activeProductIndex} />
+        <FizzoraStory />
+        <FizzoraProducts
           activeProductIndex={activeProductIndex}
           onSelectProduct={handleSelectProduct}
-          onQuickAddQuote={handleQuickAddQuote}
+          onAddToCart={handleAddToCart}
         />
-        <ProvenResultsSection onSelectProduct={handleSelectProduct} />
-        <ManufacturingTrustSection />
-        <BulkOrderSection
+        <FizzoraResults onSelectProduct={handleSelectProduct} />
+        <FizzoraFinale
           quantities={quoteQuantities}
           onUpdateQty={handleUpdateQty}
+          onAddCombo={handleAddCombo}
           onResetQuotes={handleResetQuotes}
           onNotify={showToast}
         />
-        <Footer onSelectProduct={handleSelectProduct} />
       </main>
 
       <Toast message={toastMessage} />

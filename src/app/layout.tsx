@@ -1,25 +1,25 @@
 import type { Metadata } from "next";
-import { Baloo_2, Poppins } from "next/font/google";
+import { Anton, Instrument_Sans } from "next/font/google";
 import "./globals.css";
 
-const poppins = Poppins({
+const anton = Anton({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-poppins",
+  weight: ["400"],
+  variable: "--font-anton",
   display: "swap",
 });
 
-const baloo2 = Baloo_2({
+const instrumentSans = Instrument_Sans({
   subsets: ["latin"],
-  weight: ["800"],
-  variable: "--font-baloo",
+  weight: ["400", "500", "600"],
+  variable: "--font-instrument",
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "ULTRAWASH+ | Powerful Cleaning. Healthier Living.",
+  title: "ULTRAWASH+ — Powerful Cleaning. Healthier Living.",
   description:
-    "Direct manufacturer of Bathroom Cleaner, Glass Cleaner, Hand Wash, Dish Wash, Detergent Liquid, Floor Cleaner, Car Wash, and White Phenyl in Govindpuram, Ghaziabad.",
+    "Direct product manufacturer in Ghaziabad: Bathroom Cleaner, Glass Cleaner, Hand Wash, Dish Wash, Detergent Liquid, Floor Cleaner, Car Wash, and White Phenyl.",
 };
 
 export default function RootLayout({
@@ -30,7 +30,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${poppins.variable} ${baloo2.variable} scroll-smooth`}
+      className={`${anton.variable} ${instrumentSans.variable} scroll-smooth`}
     >
       <body className="antialiased selection:bg-[#16A34A] selection:text-white">
         {children}
